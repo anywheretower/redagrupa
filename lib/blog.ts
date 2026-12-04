@@ -87,9 +87,12 @@ function parseMarkdown(slug: string): {
   if (titleIndex >= 0) {
     for (let i = titleIndex + 1; i < lines.length; i++) {
       const line = lines[i].trim()
-      if (line && !line.startsWith("#") && !line.startsWith("!") && !line.startsWith("<!--")) {
+      // Una línea entera en cursiva es la firma o una nota («*Por el equipo… · Lectura…*»), no el extracto.
+      const firma = /^\*[^*].*[^*]\*$/.test(line)
+      if (line && !firma && !line.startsWith("#") && !line.startsWith("!") && !line.startsWith("<!--")) {
         // El extracto es texto plano: sin negritas, cursivas ni links de markdown.
         const plano = line
+          .replace(/^[-*+]\s+/, "")
           .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
           .replace(/(\*\*|__)(.+?)\1/g, "$2")
           .replace(/(\*|_)(.+?)\1/g, "$2")
